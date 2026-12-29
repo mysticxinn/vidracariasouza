@@ -1,4 +1,4 @@
-import { type ChangeEvent, type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import {
   ArrowDownRight,
   ArrowRight,
@@ -9,22 +9,31 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  CircleCheck,
   ClipboardList,
+  Gem,
   Home,
   MapPin,
   Maximize2,
   Menu,
   MessageCircle,
   PanelTop,
-  Paperclip,
   Phone,
+  Ruler,
   Send,
   Sparkles,
   Store,
   UserRound,
   X,
 } from 'lucide-react';
+import logoSouza from './assets/logo-souza-vidros-clara.webp';
+import portaPerfilPreto from './assets/servicos/porta-vidro-perfil-preto.webp';
+import lojaEspelhos from './assets/servicos/loja-espelhos-iluminacao.webp';
+import boxDourado from './assets/servicos/box-acabamento-dourado.webp';
+import boxIluminado from './assets/servicos/box-detalhe-iluminado.webp';
+import boxPerfilPreto from './assets/servicos/box-perfil-preto.webp';
+import espelhoLedQuarto from './assets/servicos/espelho-led-quarto.webp';
+import espelhoLedBanheiro from './assets/servicos/espelho-led-banheiro.webp';
+import portaBranca from './assets/servicos/porta-vidro-branca.webp';
 
 type Service = {
   category: string;
@@ -32,6 +41,7 @@ type Service = {
   title: string;
   description: string;
   image: string;
+  imagePosition: string;
   icon: typeof Bath;
 };
 
@@ -39,7 +49,6 @@ type Project = {
   category: string;
   title: string;
   image: string;
-  size: string;
 };
 
 type Faq = {
@@ -59,7 +68,7 @@ type QuoteForm = {
 
 type QuoteErrors = Partial<Record<keyof QuoteForm, string>>;
 
-const WHATSAPP_NUMBER = '';
+const WHATSAPP_NUMBER = '5551989471962';
 const instagramHref = 'https://www.instagram.com/souzaa_vidros/';
 
 const initialQuoteForm: QuoteForm = {
@@ -85,7 +94,8 @@ const services: Service[] = [
     eyebrow: '01 / Sob medida',
     title: 'Box para banheiro',
     description: 'Linhas limpas, ferragens bem escolhidas e um acabamento que valoriza o ambiente.',
-    image: '/image copy 3.png',
+    image: boxDourado,
+    imagePosition: 'center 20%',
     icon: Bath,
   },
   {
@@ -93,7 +103,8 @@ const services: Service[] = [
     eyebrow: '02 / Personalizado',
     title: 'Espelhos sob medida',
     description: 'Mais amplitude, luz e personalidade para espaços residenciais e comerciais.',
-    image: '/image copy 2.png',
+    image: espelhoLedQuarto,
+    imagePosition: 'center 25%',
     icon: Sparkles,
   },
   {
@@ -101,7 +112,8 @@ const services: Service[] = [
     eyebrow: '03 / Elegância',
     title: 'Portas e divisórias',
     description: 'Integração visual e privacidade na medida certa para cada projeto.',
-    image: '/image copy.png',
+    image: portaPerfilPreto,
+    imagePosition: 'center 65%',
     icon: PanelTop,
   },
   {
@@ -109,16 +121,26 @@ const services: Service[] = [
     eyebrow: '04 / Alto padrão',
     title: 'Soluções para lojas',
     description: 'Vidro e espelho aplicados para criar experiências marcantes no seu negócio.',
-    image: '/image copy 2.png',
+    image: lojaEspelhos,
+    imagePosition: 'center 80%',
     icon: Store,
   },
 ];
 
+const specialties = ['Espelhos LED', 'Espelhos padrão', 'Box padrão', 'Box até o teto', 'Janelas padrão', 'Vidros para janelas', 'Sacadas'];
+
+const serviceGroups = [
+  { label: 'Box', options: ['Box para banheiro', 'Box padrão', 'Box até o teto'] },
+  { label: 'Espelhos', options: ['Espelhos sob medida', 'Espelhos LED', 'Espelhos padrão'] },
+  { label: 'Janelas e sacadas', options: ['Janelas padrão', 'Vidros para janelas', 'Sacadas'] },
+  { label: 'Portas e comércio', options: ['Portas e divisórias', 'Soluções para lojas'] },
+  { label: 'Outros', options: ['Outro serviço'] },
+];
+
 const projects: Project[] = [
-  { category: 'Portas', title: 'Porta de vidro com perfil preto', image: '/image copy.png', size: 'project-wide' },
-  { category: 'Comercial', title: 'Espelhos e iluminação em loja', image: '/image copy 2.png', size: 'project-tall' },
-  { category: 'Banheiros', title: 'Box com acabamento dourado', image: '/image copy 3.png', size: 'project-standard' },
-  { category: 'Banheiros', title: 'Box com detalhe iluminado', image: '/image copy 4.png', size: 'project-standard' },
+  { category: 'Banheiros', title: 'Box com detalhe iluminado', image: boxIluminado },
+  { category: 'Portas', title: 'Porta de vidro com perfil branco', image: portaBranca },
+  { category: 'Banheiros', title: 'Box com perfil preto', image: boxPerfilPreto },
 ];
 
 const faqs: Faq[] = [
@@ -136,7 +158,7 @@ const faqs: Faq[] = [
   },
   {
     question: 'Quais serviços estão disponíveis?',
-    answer: 'A Vidraçaria Souza trabalha com boxes, espelhos, portas, divisórias e soluções em vidro para ambientes residenciais e comerciais.',
+    answer: 'A Vidraçaria Souza trabalha com boxes, espelhos comuns e com LED, janelas, sacadas, portas, divisórias e soluções em vidro para ambientes residenciais e comerciais.',
   },
   {
     question: 'Como entrar em contato?',
@@ -145,32 +167,25 @@ const faqs: Faq[] = [
 ];
 
 const reasons = [
-  { number: '01', title: 'Atendimento próximo', text: 'Você fala com quem entende do seu projeto e recebe atenção em cada detalhe.' },
-  { number: '02', title: 'Soluções sob medida', text: 'Cada ambiente pede uma escolha. O vidro certo transforma a experiência do espaço.' },
-  { number: '03', title: 'Acabamento que valoriza', text: 'Materiais, encaixes e proporções pensados para um resultado elegante e duradouro.' },
+  { icon: MessageCircle, title: 'Atendimento próximo', text: 'Você fala com quem entende do seu projeto e recebe atenção em cada detalhe.' },
+  { icon: Ruler, title: 'Soluções sob medida', text: 'Cada ambiente pede uma escolha. O vidro certo transforma a experiência do espaço.' },
+  { icon: Gem, title: 'Acabamento que valoriza', text: 'Materiais, encaixes e proporções pensados para um resultado elegante e duradouro.' },
 ];
 
-function BrandMark({ light = false }: { light?: boolean }) {
+function BrandMark() {
   return (
-    <a className={`brand-mark ${light ? 'brand-mark-light' : ''}`} href="#top" aria-label="Vidraçaria Souza - início">
-      <span className="brand-symbol"><span>S</span></span>
-      <span className="brand-copy">
-        <strong>SOUZA</strong>
-        <small>VIDROS</small>
-      </span>
+    <a className="brand-mark" href="#top" aria-label="Souza Vidros - início">
+      <img src={logoSouza} alt="Souza Vidros, solução no seu projeto" width={720} height={269} />
     </a>
   );
 }
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeFilter, setActiveFilter] = useState('Todos');
   const [openFaq, setOpenFaq] = useState(0);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [quoteForm, setQuoteForm] = useState<QuoteForm>(initialQuoteForm);
   const [quoteErrors, setQuoteErrors] = useState<QuoteErrors>({});
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [attachmentError, setAttachmentError] = useState('');
   const [submitNotice, setSubmitNotice] = useState('');
 
   useEffect(() => {
@@ -191,10 +206,7 @@ function App() {
     return () => observer.disconnect();
   }, []);
 
-  const filteredProjects = activeFilter === 'Todos' ? projects : projects.filter((project) => project.category === activeFilter);
   const closeMenu = () => setMenuOpen(false);
-  const filters = ['Todos', 'Portas', 'Banheiros', 'Comercial'];
-  const serviceOptions = [...services.map((service) => service.title), 'Outro serviço'];
   const placeOptions = ['Residência', 'Apartamento', 'Comércio', 'Empresa', 'Outro'];
   const deadlineOptions = ['O quanto antes', 'Nos próximos 15 dias', 'Nos próximos 30 dias', 'Ainda estou pesquisando'];
 
@@ -212,17 +224,6 @@ function App() {
     setSubmitNotice('');
   };
 
-  const handleAttachmentChange = (event: ChangeEvent<HTMLInputElement>): void => {
-    const files = Array.from(event.target.files ?? []);
-    const hasInvalidFile = files.length > 4 || files.some((file) => !file.type.startsWith('image/') || file.size > 5 * 1024 * 1024);
-    if (hasInvalidFile) {
-      setAttachmentError('Escolha até 4 imagens de até 5 MB cada.');
-      return;
-    }
-    setAttachmentError('');
-    setSelectedFiles(files.slice(0, 4));
-  };
-
   const handleQuoteSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const nextErrors: QuoteErrors = {};
@@ -231,7 +232,7 @@ function App() {
     const location = quoteForm.location.trim();
 
     if (!name) nextErrors.name = 'Informe seu nome completo.';
-    if (phone.replace(/\\D/g, '').length < 8) nextErrors.phone = 'Informe um telefone válido.';
+    if (phone.replace(/\D/g, '').length < 8) nextErrors.phone = 'Informe um telefone válido.';
     if (!location) nextErrors.location = 'Informe cidade e bairro.';
     if (!quoteForm.service) nextErrors.service = 'Selecione um serviço.';
 
@@ -241,33 +242,13 @@ function App() {
       return;
     }
 
-    const projectLines = [
-      `Serviço desejado: ${quoteForm.service}`,
-      quoteForm.place ? `Local de instalação: ${quoteForm.place}` : '',
-      quoteForm.description.trim() ? `Descrição do projeto: ${quoteForm.description.trim()}` : '',
-      quoteForm.deadline ? `Prazo desejado: ${quoteForm.deadline}` : '',
+    const details = [
+      quoteForm.place ? `Local: ${quoteForm.place}` : '',
+      quoteForm.deadline ? `Prazo: ${quoteForm.deadline}` : '',
+      quoteForm.description.trim() ? `Detalhes: ${quoteForm.description.trim()}` : '',
+      `Telefone: ${phone}`,
     ].filter(Boolean);
-    const attachmentLine = selectedFiles.length > 0
-      ? `\\n\\nFotos/referências selecionadas: ${selectedFiles.map((file) => file.name).join(', ')}`
-      : '';
-    const message = [
-      'Olá, Vidraçaria Souza! Gostaria de solicitar um orçamento.',
-      '',
-      'DADOS DO CLIENTE',
-      '',
-      `Nome: ${name}`,
-      `WhatsApp: ${phone}`,
-      `Cidade/Bairro: ${location}`,
-      '',
-      'INFORMAÇÕES DO PROJETO',
-      '',
-      projectLines.join('\\n'),
-      attachmentLine,
-      '',
-      'Origem: Site oficial da Vidraçaria Souza.',
-      '',
-      'Aguardo o retorno para dar continuidade ao orçamento. Obrigado!',
-    ].filter((line, index, lines) => line !== '' || (index > 0 && lines[index - 1] !== '')).join('\\n');
+    const message = `Olá! Sou ${name}, de ${location}. Gostaria de um orçamento de *${quoteForm.service}*.\n\n${details.join('\n')}`;
 
     setSubmitNotice('O WhatsApp será aberto com sua solicitação preenchida. Revise e toque em enviar por lá.');
     window.open(createWhatsAppUrl(message), '_blank', 'noopener,noreferrer');
@@ -277,7 +258,7 @@ function App() {
     <div id="top" className="site-shell">
       <header className={`site-header ${menuOpen ? 'menu-is-open' : ''}`}>
         <div className="container header-inner">
-          <BrandMark light />
+          <BrandMark />
           <nav className="desktop-nav" aria-label="Navegação principal">
             <a href="#servicos">Serviços</a>
             <a href="#projetos">Projetos</a>
@@ -286,7 +267,7 @@ function App() {
           </nav>
           <a className="header-cta" href="#orcamento" onClick={() => openQuoteForm()}>
             <MessageCircle size={17} />
-            <span>Falar no WhatsApp</span>
+            <span>Pedir orçamento</span>
           </a>
           <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} onClick={() => setMenuOpen((isOpen) => !isOpen)}>
             {menuOpen ? <X size={23} /> : <Menu size={23} />}
@@ -320,45 +301,14 @@ function App() {
             </div>
             <div className="hero-visual reveal reveal-delay">
               <div className="hero-image-frame">
-                <img src="/image copy.png" alt="Porta de vidro com perfis pretos instalada em ambiente residencial" fetchPriority="high" decoding="async" />
-                <div className="image-label"><span>Projeto Souza</span><strong>Transparência que transforma.</strong></div>
+                <img src={espelhoLedBanheiro} alt="Espelho com iluminação LED instalado em banheiro com bancada de mármore" fetchPriority="high" decoding="async" />
+                <div className="image-label"><span>Projeto Souza</span><strong>Detalhes que transformam.</strong></div>
               </div>
               <div className="hero-badge"><span>01</span><strong>Da ideia<br />à instalação</strong></div>
               <div className="hero-scroll"><span>Role para descobrir</span><span className="scroll-line" /></div>
             </div>
           </div>
           <div className="hero-bottom-line container"><span>Atendimento especializado</span><span className="dot" /><span>Soluções personalizadas</span><span className="dot" /><span>Acabamento de qualidade</span></div>
-        </section>
-
-        <section className="intro-section section-pad">
-          <div className="container intro-grid">
-            <div className="section-kicker reveal"><span>01</span><span className="kicker-rule" /><span>O detalhe muda tudo</span></div>
-            <div className="intro-copy reveal reveal-delay">
-              <h2>Mais que vidro.<br /><span>Uma nova forma de sentir o espaço.</span></h2>
-              <p>A Vidraçaria Souza cria soluções que unem estética, funcionalidade e personalidade. Cada medida, cada acabamento e cada escolha são pensados para o seu ambiente.</p>
-              <a className="text-link" href="#servicos">Conheça nossas soluções <ArrowRight size={18} /></a>
-            </div>
-            <div className="intro-aside reveal reveal-delay-2"><span className="quote-mark">“</span><p>O seu projeto merece ser visto de todos os ângulos.</p></div>
-          </div>
-        </section>
-
-        <section className="reasons-section section-pad">
-          <div className="container">
-            <div className="section-heading split-heading reveal">
-              <div><div className="eyebrow"><span className="eyebrow-line" /> Por que escolher a Souza</div><h2>Feito para durar.<br /><em>Feito para encantar.</em></h2></div>
-              <p>Do primeiro contato ao último detalhe, nosso trabalho é criar uma experiência tão boa quanto o resultado final.</p>
-            </div>
-            <div className="reasons-grid">
-              {reasons.map((reason, index) => (
-                <div className={`reason-card reveal reveal-delay-${index + 1}`} key={reason.number}>
-                  <span className="reason-number">{reason.number}</span>
-                  <div className="reason-icon"><CircleCheck size={22} strokeWidth={1.5} /></div>
-                  <h3>{reason.title}</h3>
-                  <p>{reason.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
         </section>
 
         <section id="servicos" className="services-section section-pad">
@@ -368,12 +318,20 @@ function App() {
               {services.map((service, index) => {
                 const Icon = service.icon;
                 return (
-                  <article className={`service-card reveal reveal-delay-${(index % 3) + 1}`} key={service.title}>
-                    <div className="service-image"><img src={service.image} alt={service.title} loading="lazy" decoding="async" /><span className="service-index">{service.eyebrow.split(' ')[0]}</span><span className="service-arrow"><ArrowUpRightIcon /></span></div>
-                    <div className="service-body"><div className="service-type"><Icon size={16} /> {service.category}</div><h3>{service.title}</h3><p>{service.description}</p><a href="#orcamento" onClick={() => openQuoteForm(service.title)}>Solicitar orçamento <ArrowRight size={16} /></a></div>
+                  <article className={`service-card reveal reveal-delay-${(index % 2) + 1}`} key={service.title}>
+                    <div className="service-image"><img src={service.image} alt={service.title} style={{ objectPosition: service.imagePosition }} loading="lazy" decoding="async" /><span className="service-index">{service.eyebrow.split(' ')[0]}</span></div>
+                    <div className="service-body"><div className="service-type"><Icon size={16} /> {service.category}</div><h3>{service.title}</h3><p>{service.description}</p><a className="button button-dark" href="#orcamento" onClick={() => openQuoteForm(service.title)}>Pedir orçamento <ArrowRight size={16} /></a></div>
                   </article>
                 );
               })}
+            </div>
+            <div className="specialties reveal">
+              <h3>Também fazemos</h3>
+              <div className="specialties-list">
+                {specialties.map((title) => (
+                  <button type="button" key={title} onClick={() => openQuoteForm(title)} aria-label={`Solicitar orçamento de ${title}`}>{title} <ArrowRight size={15} /></button>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -381,10 +339,11 @@ function App() {
         <section id="orcamento" className="quote-section section-pad">
           <div className="container quote-grid">
             <div className="quote-intro reveal">
-              <div className="eyebrow"><span className="eyebrow-line" /> Vamos começar pelo seu projeto</div>
-              <h2>Solicite seu orçamento personalizado.</h2>
+              <div className="eyebrow eyebrow-light"><span className="eyebrow-line" /> Vamos começar pelo seu projeto</div>
+              <h2>Solicite seu<br /><em>orçamento personalizado.</em></h2>
               <p>Conte um pouco sobre seu projeto. Nossa equipe receberá suas informações pelo WhatsApp para entender sua necessidade e dar continuidade ao atendimento.</p>
               <div className="quote-points"><span><ClipboardList size={17} /> Atendimento com contexto</span><span><Sparkles size={17} /> Solução pensada para você</span><span><MessageCircle size={17} /> Conversa pronta para continuar</span></div>
+              <a className="quote-direct" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer"><MessageCircle size={24} /><span>Prefere falar direto?<strong>(51) 98947-1962</strong></span></a>
             </div>
             <div className="quote-card reveal reveal-delay-1">
               <form onSubmit={handleQuoteSubmit} noValidate>
@@ -410,7 +369,7 @@ function App() {
                   <label htmlFor="quote-service"><ClipboardList size={16} /> Qual serviço você procura? <span>*</span></label>
                   <select id="quote-service" value={quoteForm.service} onChange={(event) => updateQuoteField('service', event.target.value)} required aria-invalid={Boolean(quoteErrors.service)}>
                     <option value="">Selecione uma opção</option>
-                    {serviceOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                    {serviceGroups.map((group) => <optgroup key={group.label} label={group.label}>{group.options.map((option) => <option key={option} value={option}>{option}</option>)}</optgroup>)}
                   </select>
                   {quoteErrors.service && <small className="field-error">{quoteErrors.service}</small>}
                 </div>
@@ -425,23 +384,13 @@ function App() {
                   <label htmlFor="quote-description"><Sparkles size={16} /> Conte um pouco sobre seu projeto</label>
                   <textarea id="quote-description" value={quoteForm.description} onChange={(event) => updateQuoteField('description', event.target.value)} placeholder="Medidas aproximadas, detalhes do ambiente ou o resultado que você imagina." rows={4} />
                 </div>
-                <div className="quote-fields quote-fields-two">
-                  <div className="quote-field">
-                    <label htmlFor="quote-deadline"><CalendarDays size={16} /> Quando pretende realizar?</label>
-                    <select id="quote-deadline" value={quoteForm.deadline} onChange={(event) => updateQuoteField('deadline', event.target.value)}>
-                      <option value="">Selecione uma opção</option>
-                      {deadlineOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-                    </select>
-                  </div>
-                  <div className="quote-field">
-                    <label htmlFor="quote-photos"><Paperclip size={16} /> Fotos ou referências</label>
-                    <label className="file-picker" htmlFor="quote-photos"><Paperclip size={16} /><span>{selectedFiles.length > 0 ? `${selectedFiles.length} imagem(ns) selecionada(s)` : 'Adicionar imagens'}</span></label>
-                    <input id="quote-photos" className="visually-hidden" type="file" accept="image/*" multiple onChange={handleAttachmentChange} />
-                    {attachmentError && <small className="field-error">{attachmentError}</small>}
-                  </div>
+                <div className="quote-field">
+                  <label htmlFor="quote-deadline"><CalendarDays size={16} /> Quando pretende realizar?</label>
+                  <select id="quote-deadline" value={quoteForm.deadline} onChange={(event) => updateQuoteField('deadline', event.target.value)}>
+                    <option value="">Selecione uma opção</option>
+                    {deadlineOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                  </select>
                 </div>
-                {selectedFiles.length > 0 && <div className="file-list">{selectedFiles.map((file, index) => <span key={`${file.name}-${index}`}>{file.name}<button type="button" onClick={() => setSelectedFiles((current) => current.filter((_, fileIndex) => fileIndex !== index))} aria-label={`Remover ${file.name}`}><X size={13} /></button></span>)}</div>}
-                <p className="attachment-note">As fotos selecionadas serão listadas na mensagem. Depois de abrir o WhatsApp, envie os arquivos por lá.</p>
                 <button className="button button-primary quote-submit" type="submit"><Send size={17} /> Enviar solicitação pelo WhatsApp</button>
                 {submitNotice && <p className="quote-notice" role="status"><MessageCircle size={16} /> {submitNotice}</p>}
                 <p className="quote-privacy">Seus dados serão utilizados para dar continuidade ao seu pedido de orçamento.</p>
@@ -450,25 +399,41 @@ function App() {
           </div>
         </section>
 
+        <section className="about-section section-pad">
+          <div className="container about-grid">
+            <div className="intro-copy reveal">
+              <div className="eyebrow"><span className="eyebrow-line" /> Por que escolher a Souza</div>
+              <h2>Mais que vidro.<br /><span>Uma nova forma de sentir o espaço.</span></h2>
+              <p>A Vidraçaria Souza cria soluções que unem estética, funcionalidade e personalidade. Cada medida, cada acabamento e cada escolha são pensados para o seu ambiente.</p>
+              <a className="button button-dark" href="#orcamento" onClick={() => openQuoteForm()}>Começar meu projeto <ArrowRight size={17} /></a>
+            </div>
+            <div className="reasons-list">
+              {reasons.map((reason, index) => {
+                const Icon = reason.icon;
+                return (
+                  <div className={`reason-card reveal reveal-delay-${index + 1}`} key={reason.title}>
+                    <div className="reason-icon"><Icon size={24} strokeWidth={1.6} /></div>
+                    <h3>{reason.title}</h3>
+                    <p>{reason.text}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
         <section id="projetos" className="projects-section section-pad">
           <div className="container">
             <div className="section-heading split-heading reveal"><div><div className="eyebrow eyebrow-light"><span className="eyebrow-line" /> Portfólio real</div><h2>Projetos que transformam<br /><em>ambientes.</em></h2></div><p>Confira alguns trabalhos realizados pela Vidraçaria Souza e imagine o próximo capítulo do seu espaço.</p></div>
-            <div className="filter-bar reveal"><div className="filter-label">Explorar por</div>{filters.map((filter) => <button className={activeFilter === filter ? 'active' : ''} key={filter} type="button" onClick={() => setActiveFilter(filter)}>{filter}</button>)}</div>
             <div className="projects-grid">
-              {filteredProjects.map((project, index) => (
-                <button className={`project-card ${project.size} reveal reveal-delay-${(index % 3) + 1}`} key={project.title} type="button" onClick={() => setSelectedProject(project)} aria-label={`Ampliar projeto: ${project.title}`}>
+              {projects.map((project) => (
+                <button className="project-card" key={project.title} type="button" onClick={() => setSelectedProject(project)} aria-label={`Ampliar projeto: ${project.title}`}>
                   <img src={project.image} alt={project.title} loading="lazy" decoding="async" /><span className="project-overlay"><span>{project.category}</span><strong>{project.title}</strong><Maximize2 size={18} /></span>
                 </button>
               ))}
             </div>
             <div className="projects-footer reveal"><span>Imagens de projetos reais Souza</span><a href={instagramHref} target="_blank" rel="noreferrer">Ver mais no Instagram <ArrowUpRightIcon /></a></div>
           </div>
-        </section>
-
-        <section className="conversion-section">
-          <div className="conversion-image"><img src="/image copy 4.png" alt="Box de vidro com detalhe iluminado" loading="lazy" decoding="async" /></div>
-          <div className="conversion-content reveal"><div className="eyebrow eyebrow-light"><span className="eyebrow-line" /> Vamos conversar</div><h2>Seu próximo projeto<br /><em>começa com uma conversa.</em></h2><p>Conte para nós o que você precisa. Nossa equipe está pronta para entender seu projeto e ajudar a encontrar a melhor solução em vidro.</p><a className="button button-primary" href="#orcamento" onClick={() => openQuoteForm()}>Fazer meu orçamento <MessageCircle size={18} /></a></div>
-          <div className="conversion-number">02</div>
         </section>
 
         <section id="processo" className="process-section section-pad">
@@ -480,14 +445,6 @@ function App() {
           </div>
         </section>
 
-        <section className="testimonial-section section-pad">
-          <div className="container testimonial-layout reveal">
-            <div className="testimonial-mark">“</div>
-            <div><div className="eyebrow eyebrow-light"><span className="eyebrow-line" /> Quem conhece, recomenda</div><h2>Seu projeto fala<br /><em>por você.</em></h2><p className="testimonial-placeholder">Em breve, este espaço vai reunir histórias reais de clientes que transformaram seus ambientes com a Vidraçaria Souza.</p><span className="placeholder-note">Depoimentos em atualização</span></div>
-            <div className="testimonial-art"><div className="art-circle" /><span>Qualidade<br />em cada<br />detalhe.</span></div>
-          </div>
-        </section>
-
         <section id="faq" className="faq-section section-pad">
           <div className="container faq-grid">
             <div className="faq-intro reveal"><div className="eyebrow"><span className="eyebrow-line" /> Ainda ficou alguma dúvida?</div><h2>Para começar,<br /><em>é só perguntar.</em></h2><p>Reunimos as principais dúvidas para você decidir com mais segurança.</p><a className="button button-dark" href="#orcamento" onClick={() => openQuoteForm()}>Falar com um especialista <ArrowRight size={17} /></a></div>
@@ -496,19 +453,19 @@ function App() {
         </section>
 
         <section className="final-cta-section">
-          <div className="container final-cta-content reveal"><span className="final-cta-tag">03 / Próximo passo</span><h2>Vamos tirar seu<br /><em>projeto do papel?</em></h2><p>Entre em contato com a Vidraçaria Souza e solicite seu orçamento.</p><a className="button button-primary" href="#orcamento" onClick={() => openQuoteForm()}>Falar com um especialista <ArrowUpRightIcon /></a></div>
+          <div className="container final-cta-content reveal"><span className="final-cta-tag">Próximo passo</span><h2>Vamos tirar seu<br /><em>projeto do papel?</em></h2><p>Entre em contato com a Vidraçaria Souza e solicite seu orçamento.</p><a className="button button-primary" href="#orcamento" onClick={() => openQuoteForm()}>Falar com um especialista <ArrowUpRightIcon /></a></div>
           <div className="final-cta-grid" />
         </section>
       </main>
 
       <footer className="site-footer">
-        <div className="container footer-top"><div><BrandMark light /><p className="footer-tagline">Transparência que transforma<br />a maneira de viver espaços.</p></div><div className="footer-links"><div><span>Explorar</span><a href="#servicos">Serviços</a><a href="#projetos">Projetos</a><a href="#processo">Como funciona</a></div><div><span>Conecte-se</span><a href="#orcamento" onClick={() => openQuoteForm()}>WhatsApp</a><a href={instagramHref} target="_blank" rel="noreferrer">Instagram</a><a href="#faq">Perguntas frequentes</a></div></div><div className="footer-contact"><span>Vamos conversar?</span><a href="#orcamento" onClick={() => openQuoteForm()}>Solicitar orçamento <ArrowUpRightIcon /></a><p>Atendimento em toda a região.</p></div></div>
+        <div className="container footer-top"><div><BrandMark /><p className="footer-tagline">Transparência que transforma<br />a maneira de viver espaços.</p></div><div className="footer-links"><div><span>Explorar</span><a href="#servicos">Serviços</a><a href="#projetos">Projetos</a><a href="#processo">Como funciona</a></div><div><span>Conecte-se</span><a href="#orcamento" onClick={() => openQuoteForm()}>WhatsApp</a><a href={instagramHref} target="_blank" rel="noreferrer">Instagram</a><a href="#faq">Perguntas frequentes</a></div></div><div className="footer-contact"><span>Vamos conversar?</span><a href="#orcamento" onClick={() => openQuoteForm()}>Solicitar orçamento <ArrowUpRightIcon /></a><a className="footer-phone" href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noreferrer">(51) 98947-1962</a><p>Atendimento em toda a região.</p></div></div>
         <div className="container footer-bottom"><span>© {new Date().getFullYear()} Vidraçaria Souza. Todos os direitos reservados.</span><span>Feito para valorizar o seu espaço.</span></div>
       </footer>
 
       <a className="floating-whatsapp" href="#orcamento" onClick={() => openQuoteForm()} aria-label="Solicitar orçamento pelo WhatsApp"><MessageCircle size={24} /><span>Orçamento</span></a>
 
-      {selectedProject && <div className="lightbox" role="dialog" aria-modal="true" aria-label={selectedProject.title} onClick={() => setSelectedProject(null)}><button className="lightbox-close" type="button" aria-label="Fechar imagem" onClick={() => setSelectedProject(null)}><X size={24} /></button><div className="lightbox-content" onClick={(event) => event.stopPropagation()}><img src={selectedProject.image} alt={selectedProject.title} /><div><span>{selectedProject.category}</span><h3>{selectedProject.title}</h3></div></div><button className="lightbox-prev" type="button" aria-label="Projeto anterior" onClick={() => setSelectedProject(projects[(projects.findIndex((project) => project.title === selectedProject.title) - 1 + projects.length) % projects.length])}><ChevronLeft size={22} /></button><button className="lightbox-next" type="button" aria-label="Próximo projeto" onClick={() => setSelectedProject(projects[(projects.findIndex((project) => project.title === selectedProject.title) + 1) % projects.length])}><ChevronRight size={22} /></button></div>}
+      {selectedProject && <div className="lightbox" role="dialog" aria-modal="true" aria-label={selectedProject.title} onClick={() => setSelectedProject(null)}><button className="lightbox-close" type="button" aria-label="Fechar imagem" onClick={() => setSelectedProject(null)}><X size={24} /></button><div className="lightbox-content" onClick={(event) => event.stopPropagation()}><img src={selectedProject.image} alt={selectedProject.title} /><div><span>{selectedProject.category}</span><h3>{selectedProject.title}</h3></div></div><button className="lightbox-prev" type="button" aria-label="Projeto anterior" onClick={(event) => { event.stopPropagation(); setSelectedProject(projects[(projects.findIndex((project) => project.title === selectedProject.title) - 1 + projects.length) % projects.length]); }}><ChevronLeft size={22} /></button><button className="lightbox-next" type="button" aria-label="Próximo projeto" onClick={(event) => { event.stopPropagation(); setSelectedProject(projects[(projects.findIndex((project) => project.title === selectedProject.title) + 1) % projects.length]); }}><ChevronRight size={22} /></button></div>}
     </div>
   );
 }
